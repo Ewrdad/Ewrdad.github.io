@@ -37,6 +37,61 @@ describe("PageSection", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Single Meta")).toBeInTheDocument();
   });
+
+  it("renders optional status badge when provided", () => {
+    const { rerender } = render(
+      <PageSection
+        id="comptia"
+        title="CompTIA Security+ ce Certification"
+        meta={["CompTIA", "Issued Apr 2023 · Expired Apr 2026"]}
+        badge={{ label: "Expired", variant: "expired" }}
+      >
+        <p>Certification details</p>
+      </PageSection>
+    );
+
+    const expiredBadge = screen.getByText("Expired");
+    expect(expiredBadge).toBeInTheDocument();
+    expect(expiredBadge.className).toContain("bg-amber-950");
+
+    rerender(
+      <PageSection title="Active Item" badge="Active">
+        <p>Active details</p>
+      </PageSection>
+    );
+
+    expect(screen.getByText("Active")).toBeInTheDocument();
+
+    rerender(
+      <PageSection
+        title="Fallback Variant"
+        badge={{ label: "Custom", variant: "unknown-variant" }}
+      >
+        <p>Fallback details</p>
+      </PageSection>
+    );
+
+    const customBadge = screen.getByText("Custom");
+    expect(customBadge.className).toContain("bg-slate-900");
+  });
+
+  it("omits blank badges, blank ids, and invalid metadata entries", () => {
+    const { container } = render(
+      <PageSection
+        id="   "
+        title="Clean Section"
+        meta={["   ", null, false, { invalid: true }, "Valid Meta"]}
+        badge={{ label: "   ", variant: "expired" }}
+      >
+        <p>Body text</p>
+      </PageSection>
+    );
+
+    const heading = screen.getByRole("heading", { name: "Clean Section" });
+    expect(heading).not.toHaveAttribute("id");
+    expect(screen.getByText("Valid Meta")).toBeInTheDocument();
+    expect(container.querySelector(".rounded-full")).toBeNull();
+  });
 });
 
 describe("ProjectAccordionItem", () => {
